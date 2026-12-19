@@ -1,1 +1,105 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS Assistant</title>
+<style>
+body {
+  background:#07111f;
+  color:#eafaff;
+  font-family:Arial;
+  text-align:center;
+  padding:25px 15px;
+}
+h1 {color:#35dfff;letter-spacing:5px}
+.circle {
+  width:150px;height:150px;
+  border:3px solid #27dfff;
+  border-radius:50%;
+  margin:40px auto;
+  display:grid;place-items:center;
+  font-size:55px;
+  box-shadow:0 0 30px #087ca8;
+}
+button,select {
+  padding:14px;
+  margin:8px;
+  border:1px solid #28cfff;
+  border-radius:12px;
+  background:#102b43;
+  color:white;
+  font-size:16px;
+}
+#answer {
+  background:#102235;
+  padding:20px;
+  border-radius:15px;
+  margin-top:25px;
+  line-height:1.6;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+<div class="circle">◉</div>
+
+<p>Select language / மொழியைத் தேர்வு செய்யவும்</p>
+<select id="language">
+<option value="en-IN">English</option>
+<option value="ta-IN">தமிழ்</option>
+</select>
+<br>
+<button onclick="listen()">🎤 TALK TO JARVIS</button>
+<button onclick="stopVoice()">🔇 STOP</button>
+
+<p id="status">JARVIS is ready.</p>
+<div id="answer">Hello! I am JARVIS. How can I help you?</div>
+
+<script>
+function speak(message) {
+ document.getElementById("answer").innerText=message;
+ speechSynthesis.cancel();
+ let s=new SpeechSynthesisUtterance(message);
+ s.lang=document.getElementById("language").value;
+ speechSynthesis.speak(s);
+}
+
+function listen() {
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR) {
+  document.getElementById("status").innerText="Please use Chrome.";
+  return;
+ }
+ let r=new SR();
+ r.lang=document.getElementById("language").value;
+ r.onstart=()=>status.innerText="Listening...";
+ r.onresult=e=>{
+  let q=e.results[0][0].transcript.toLowerCase();
+  status.innerText="You said: "+q;
+  let reply;
+  if(q.includes("hello")||q.includes("வணக்கம்"))
+   reply=r.lang==="ta-IN"?"வணக்கம்! நான் ஜார்விஸ். எப்படி உதவலாம்?":"Hello! I am JARVIS. How can I help?";
+  else if(q.includes("time")||q.includes("நேரம்"))
+   reply="Current time: "+new Date().toLocaleTimeString();
+  else if(q.includes("date")||q.includes("தேதி"))
+   reply="Today's date: "+new Date().toLocaleDateString();
+  else if(q.includes("your name")||q.includes("பெயர்"))
+   reply=r.lang==="ta-IN"?"என் பெயர் ஜார்விஸ்.":"My name is JARVIS.";
+  else
+   reply=r.lang==="ta-IN"?"நான் கேட்கிறேன். அடுத்த கட்டத்தில் AI இணைப்போம்.":"I heard you. We will connect AI in the next stage.";
+  speak(reply);
+ };
+ r.onerror=e=>status.innerText="Voice error: "+e.error;
+ r.start();
+}
+
+function stopVoice() {
+ speechSynthesis.cancel();
+ status.innerText="Voice stopped.";
+}
+</script>
+</body>
+</html>
